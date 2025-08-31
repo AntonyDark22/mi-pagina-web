@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+
+</head>
+
+<body class="login-page">
+  <!-- Pantalla de carga -->
+  <div id="loader" class="loader-screen">
+    <div class="loader"></div>
+  </div>
+
+  <div class="login-container">
+    <h2 style="text-align:center; margin-bottom: 25px;">Iniciar Sesión</h2>
+    <form id="loginForm">
+      <div class="input-group">
+        <i class="icon">👤</i>
+        <input type="text" id="username" placeholder="Usuario" required />
+      </div>
+      <div class="input-group">
+        <i class="icon">🔒</i>
+        <input type="password" id="password" placeholder="Contraseña" required />
+      </div>
+      <button class="btn-primary">Entrar</button>
+      <p id="error" class="error"></p>
+      <!-- Enlaces mejorados -->
+<div style="margin-top: 20px; display: flex; flex-direction: column; gap: 10px; text-align: center;">
+  <a href="forgot-password.html" style="color: #f093fb; text-decoration: none; font-weight: 600; font-size: 0.95rem; transition: color 0.2s;">
+    <i class="fas fa-key" style="margin-right: 6px;"></i>¿Olvidaste tu contraseña?
+  </a>
+  <a href="register.html" style="color: #4caf50; text-decoration: none; font-weight: 600; font-size: 0.95rem; transition: color 0.2s;">
+    <i class="fas fa-user-plus" style="margin-right: 6px;"></i>Regístrate aquí
+  </a>
+</div>
+    </form>
+  
+  <!-- Script para quitar la pantalla de carga -->
+  <script>
+    window.addEventListener('load', () => {
+      document.getElementById('loader').remove();
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+      const error = document.getElementById("error");
+
+      const res = await fetch("login.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password })
+      });
+
+      const data = await res.json();
+      if (res.ok) {
+        window.location.href = "dashboard.php";
+      } else {
+        error.textContent = data.message;
+      }
+    });
+  
+   document.getElementById("loginForm").addEventListener("submit", async function (e) {
+  e.preventDefault();
+
+  const btn   = this.querySelector('.btn-primary');
+  const spin  = '<span class="spinner" style="display:inline-block;margin-right:6px;"></span>';
+  btn.disabled = true;
+  btn.innerHTML = spin + 'Verificando…';
+
+  const username = document.getElementById("username").value.trim();
+  const password = document.getElementById("password").value;
+  const error    = document.getElementById("error");
+
+  try {
+    const res = await fetch("login.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      window.location.href = "dashboard.php";
+    } else {
+      error.textContent = data.message;
+    }
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = 'Entrar';
+  }
+});
+
+  </script>
+</body>
+</html>

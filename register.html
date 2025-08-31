@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Registro</title>
+  <link rel="stylesheet" href="style.css"/>
+
+  <style>
+  .password-help li.valid {
+    color: #4caf50 !important;
+    font-weight: bold !important;
+  }
+</style>
+</head>
+
+<body class="login-page">
+  <div class="login-container register">
+    <h2>Crear cuenta</h2>
+
+    <form id="registerForm">
+      <div class="input-group">
+        <i class="icon">👤</i>
+        <input type="text" id="newUsername" placeholder="Usuario" required/>
+      </div>
+
+      <div class="input-group">
+        <i class="icon">✉️</i>
+        <input type="email" id="email" placeholder="Correo electrónico" required/>
+      </div>
+
+      <div class="input-group">
+        <i class="icon">🔒</i>
+        <input type="password" id="newPassword" placeholder="Contraseña" required/>
+      </div>
+
+      <ul id="passwordHelp" class="password-help">
+        <li id="length">8+ caracteres</li>
+        <li id="lower">minúscula</li>
+        <li id="upper">mayúscula</li>
+        <li id="number">número</li>
+        <li id="special">carácter especial</li>
+      </ul>
+
+      <div class="input-group">
+        <i class="icon">🔒</i>
+        <input type="password" id="confirmPassword" placeholder="Confirmar contraseña" required/>
+        <p id="matchMsg" style="margin-top: 6px; font-size: 13px;"></p>
+      </div>
+
+      <button class="btn-primary">Registrarse</button>
+      <p id="error" class="error"></p>
+      <p class="link">¿Ya tienes cuenta? <a href="/Prueba1/Proyecto/Index.html">Inicia sesión</a></p>
+    
+
+    </form>
+
+    <p id="userError" style="color:#ff4d4d; font-size:13px;"></p>
+  </div>
+
+ <script>
+  const password        = document.getElementById('newPassword');
+  const confirmPassword = document.getElementById('confirmPassword');
+  const error           = document.getElementById('error');
+
+  const length  = document.getElementById('length');
+  const lower   = document.getElementById('lower');
+  const upper   = document.getElementById('upper');
+  const number  = document.getElementById('number');
+  const special = document.getElementById('special');
+  const matchMsg = document.getElementById('matchMsg');
+
+  function validatePassword() {
+    const val = password.value;
+    const tests = [
+      { el: length,  test: val.length >= 8 },
+      { el: lower,   test: /[a-z]/.test(val) },
+      { el: upper,   test: /[A-Z]/.test(val) },
+      { el: number,  test: /\d/.test(val) },
+      { el: special, test: /[!@#$%^&*(),.?":{}|<>]/.test(val) }
+    ];
+    tests.forEach(item => item.el.classList.toggle('valid', item.test));
+    return tests.every(item => item.test);
+  }
+  password.addEventListener('input', validatePassword);
+
+  function checkMatch() {
+    if (confirmPassword.value === '') {
+      matchMsg.textContent = '';
+      return;
+    }
+    const match = confirmPassword.value === password.value;
+    matchMsg.textContent = match ? '✅ Las contraseñas coinciden' : '❌ Las contraseñas no coinciden';
+    matchMsg.style.color = match ? '#4caf50' : '#ff4d4d';
+  }
+  confirmPassword.addEventListener('input', checkMatch);
+  password.addEventListener('input', checkMatch);
+
+  document.getElementById('registerForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const username = document.getElementById('newUsername').value.trim();
+    const email    = document.getElementById('email').value.trim();
+    const newPass  = password.value;
+    const confirm  = confirmPassword.value;
+
+    if (!validatePassword()) {
+      error.textContent = 'La contraseña no cumple los requisitos.';
+      return;
+    }
+    if (newPass !== confirm) {
+      error.textContent = 'Las contraseñas no coinciden.';
+      return;
+    }
+
+    const res = await fetch('register.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, email, password: newPass })
+    });
+    const data = await res.json();
+    error.textContent = data.message;
+    if (res.ok) {
+      alert('Usuario registrado con éxito.');
+      window.location.href = 'index.html';
+    }
+  });
+</script>
+</body>
+</html>
